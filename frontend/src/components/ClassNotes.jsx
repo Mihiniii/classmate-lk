@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import api, { downloadFile, errorMessage } from "../api/client";
 import { validatePdf, validateText } from "../utils/validation";
-import { formatFileSize } from "../utils/format";
+import { formatDate, formatFileSize } from "../utils/format";
 import { EmptyState } from "./AppLayout";
-import { DownloadIcon, FileIcon, PlusIcon } from "./Icons";
+import { DownloadIcon, FileIcon, UploadIcon } from "./Icons";
 
 // Teacher ta class ekata PDF notes upload karanna, download karanna saha delete karanna
 export default function ClassNotes({ classId }) {
@@ -74,70 +74,88 @@ export default function ClassNotes({ classId }) {
   }
 
   return (
-    <section className="card">
-      <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-        <h2 className="flex items-center gap-2 font-bold text-slate-900">
-          <FileIcon className="h-5 w-5 text-slate-400" />
-          Class notes
-          <span className="badge badge-violet">{notes.length}</span>
-        </h2>
+    <section className="card overflow-hidden">
+      <div className="card-header">
+        <div>
+          <h2 className="card-title">
+            Class notes
+            <span className="badge badge-slate">{notes.length}</span>
+          </h2>
+          <p className="card-subtitle">PDF files every student in this class can download.</p>
+        </div>
       </div>
 
-      <div className="border-b border-slate-200 bg-slate-50/60 px-6 py-4">
-        <form onSubmit={handleUpload} noValidate className="flex flex-col gap-3 sm:flex-row sm:items-end">
+      <div className="card-toolbar">
+        <form onSubmit={handleUpload} noValidate className="flex flex-col gap-2 lg:flex-row">
           <label className="block flex-1">
-            <span className="label">Title</span>
-            <input type="text" maxLength={100} placeholder="e.g. Lesson 3 - Organic Chemistry" value={title}
-              onChange={(e) => { setTitle(e.target.value); setUploadError(""); }} className="input" />
+            <span className="sr-only">Title</span>
+            <input type="text" maxLength={100} placeholder="Title, e.g. Lesson 3 - Organic Chemistry" value={title}
+              onChange={(e) => { setTitle(e.target.value); setUploadError(""); }} className="input mt-0" />
           </label>
           <label className="block flex-1">
-            <span className="label">PDF file (max 10 MB)</span>
+            <span className="sr-only">PDF file (max 10 MB)</span>
             <input ref={fileInput} type="file" accept="application/pdf,.pdf"
               onChange={(e) => { setFile(e.target.files[0] ?? null); setUploadError(""); }}
-              className="input file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-violet-50 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-violet-700" />
+              className="input mt-0 py-1.5 text-slate-600 file:mr-3 file:cursor-pointer file:rounded file:border-0 file:bg-slate-100 file:px-2.5 file:py-1 file:text-xs file:font-medium file:text-slate-700 hover:file:bg-slate-200" />
           </label>
           <button type="submit" disabled={uploading} className="btn btn-primary">
-            <PlusIcon />
-            {uploading ? "Uploading..." : "Upload"}
+            <UploadIcon />
+            {uploading ? "Uploading..." : "Upload PDF"}
           </button>
         </form>
-        {uploadError && <p className="alert-error mt-3">{uploadError}</p>}
+        {uploadError ? <p className="field-error">{uploadError}</p> : <p className="mt-1.5 text-xs text-slate-500">PDF only, up to 10 MB.</p>}
       </div>
 
-      {error && <p className="alert-error mx-6 mt-4">{error}</p>}
+      {error && <p className="alert-error mx-5 mt-4">{error}</p>}
 
       {notes.length === 0 ? (
-        <EmptyState icon={<FileIcon className="h-6 w-6" />} title="No notes uploaded yet"
+        <EmptyState icon={<FileIcon className="h-5 w-5" />} title="No notes uploaded yet"
           hint="Upload a PDF above and every student in this class can download it." />
       ) : (
-        <ul className="divide-y divide-slate-100">
-          {notes.map((n) => (
-            <li key={n.noteId} className="flex items-center justify-between gap-4 px-6 py-3.5">
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-600">
-                  <FileIcon className="h-5 w-5" />
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate font-semibold text-slate-900">{n.title}</p>
-                  <p className="truncate text-sm text-slate-500">
-                    {n.fileName} · {formatFileSize(n.fileSize)} · uploaded {n.uploadedAt.slice(0, 10)}
-                  </p>
-                </div>
-              </div>
-              <div className="flex shrink-0 gap-2">
-                <button onClick={() => handleDownload(n)} disabled={busyId === n.noteId}
-                  className="btn btn-secondary btn-sm">
-                  <DownloadIcon />
-                  Download
-                </button>
-                <button onClick={() => handleDelete(n)} disabled={busyId === n.noteId}
-                  className="btn btn-danger btn-sm">
-                  Delete
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <div className="overflow-x-auto">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th className="num">Size</th>
+                <th>Uploaded</th>
+                <th className="text-right"><span className="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {notes.map((n) => (
+                <tr key={n.noteId}>
+                  <td>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-red-50 text-red-600 ring-1 ring-inset ring-red-600/10">
+                        <FileIcon className="h-4 w-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-slate-900">{n.title}</p>
+                        <p className="truncate text-xs text-slate-500">{n.fileName}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="num whitespace-nowrap text-slate-500">{formatFileSize(n.fileSize)}</td>
+                  <td className="whitespace-nowrap text-slate-500">{formatDate(n.uploadedAt)}</td>
+                  <td>
+                    <div className="flex justify-end gap-1">
+                      <button onClick={() => handleDownload(n)} disabled={busyId === n.noteId}
+                        className="btn btn-secondary btn-sm">
+                        <DownloadIcon className="h-3.5 w-3.5" />
+                        Download
+                      </button>
+                      <button onClick={() => handleDelete(n)} disabled={busyId === n.noteId}
+                        className="btn btn-danger btn-sm">
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );

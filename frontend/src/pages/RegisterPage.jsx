@@ -60,7 +60,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <AuthLayout title="Create your account" subtitle="It takes less than a minute">
+    <AuthLayout title="Create your account" subtitle="Choose your role and fill in your details.">
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
         {error && <p className="alert-error">{error}</p>}
 
@@ -69,20 +69,16 @@ export default function RegisterPage() {
           <div className="mt-1.5 grid grid-cols-3 gap-2">
             {ROLES.map(({ value, label, hint, Icon }) => (
               <label key={value}
-                className={`flex cursor-pointer flex-col items-center gap-2 rounded-xl border px-2 py-3 text-center transition ${
+                className={`relative flex cursor-pointer flex-col gap-2 rounded-md border p-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500 ${
                   form.role === value
-                    ? "border-violet-600 bg-violet-50 ring-1 ring-violet-600"
-                    : "border-slate-300 bg-white hover:bg-slate-50"
+                    ? "border-brand-600 bg-brand-50/60 ring-1 ring-brand-600"
+                    : "border-slate-300 bg-white hover:border-slate-400"
                 }`}>
                 <input type="radio" name="role" value={value} checked={form.role === value}
                   onChange={handleChange} className="sr-only" />
-                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
-                  form.role === value ? "bg-violet-600 text-white" : "bg-slate-100 text-slate-500"
-                }`}>
-                  <Icon className="h-5 w-5" />
-                </span>
+                <Icon className={`h-5 w-5 ${form.role === value ? "text-brand-600" : "text-slate-400"}`} />
                 <span>
-                  <span className="block text-sm font-semibold text-slate-900">{label}</span>
+                  <span className="block text-sm font-medium text-slate-900">{label}</span>
                   <span className="block text-xs text-slate-500">{hint}</span>
                 </span>
               </label>
@@ -118,7 +114,7 @@ export default function RegisterPage() {
                 <li key={rule.label}
                   className={`flex items-center gap-2 text-xs ${ok ? "text-emerald-700" : "text-slate-500"}`}>
                   <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
-                    ok ? "bg-emerald-100" : "bg-slate-100"
+                    ok ? "bg-emerald-100" : "bg-slate-100 ring-1 ring-inset ring-slate-200"
                   }`}>
                     {ok && <CheckIcon className="h-3 w-3" />}
                   </span>
@@ -142,9 +138,9 @@ export default function RegisterPage() {
         </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-slate-600">
+      <p className="mt-8 text-sm text-slate-600">
         Already have an account?{" "}
-        <Link to="/login" className="font-semibold text-violet-700 hover:underline">Log in</Link>
+        <Link to="/login" className="link">Log in</Link>
       </p>
     </AuthLayout>
   );

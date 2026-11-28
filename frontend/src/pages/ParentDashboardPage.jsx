@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import api, { errorMessage } from "../api/client";
 import { initials } from "../utils/format";
-import AppLayout, { EmptyState } from "../components/AppLayout";
+import AppLayout, { EmptyState, Loading } from "../components/AppLayout";
 import StudentOverview from "../components/StudentOverview";
 import { UsersIcon } from "../components/Icons";
 
@@ -26,31 +26,38 @@ export default function ParentDashboardPage() {
   const child = children.find((c) => c.id === selectedId);
 
   return (
-    <AppLayout title={`Hello, ${user.name.trim().split(/\s+/)[0]}`}
-      subtitle="Follow your child's classes, attendance and fees.">
-      {loading && <p className="text-sm text-slate-500">Loading...</p>}
+    <AppLayout title="Dashboard"
+      subtitle={`Welcome back, ${user.name.trim().split(/\s+/)[0]}. Follow your child's classes, attendance and fees.`}>
+      {loading && <Loading />}
       {error && <p className="alert-error">{error}</p>}
 
       {!loading && !error && children.length === 0 && (
         <div className="card">
-          <EmptyState icon={<UsersIcon className="h-6 w-6" />} title="No children linked yet"
+          <EmptyState icon={<UsersIcon className="h-5 w-5" />} title="No children linked yet"
             hint={`Ask your child to log in to their student account and add you as a parent using your email address (${user.email}).`} />
         </div>
       )}
 
       {children.length > 1 && (
-        <div className="flex flex-wrap gap-3">
-          {children.map((c) => (
-            <button key={c.id} type="button" onClick={() => setSelectedId(c.id)}
-              className={`card flex cursor-pointer items-center gap-3 px-4 py-2.5 text-left transition ${
-                c.id === selectedId ? "border-violet-500 ring-2 ring-violet-500/30" : "hover:border-violet-300"
-              }`}>
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-100 text-xs font-bold text-violet-700">
-                {initials(c.name)}
-              </span>
-              <span className="text-sm font-semibold text-slate-900">{c.name}</span>
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-sm font-medium text-slate-600">Viewing</span>
+          <div className="inline-flex flex-wrap gap-0.5 rounded-md border border-slate-200 bg-white p-0.5 shadow-xs"
+            role="tablist" aria-label="Choose a child">
+            {children.map((c) => (
+              <button key={c.id} type="button" role="tab" aria-selected={c.id === selectedId}
+                onClick={() => setSelectedId(c.id)}
+                className={`flex cursor-pointer items-center gap-2 rounded px-3 py-1.5 text-sm font-medium transition-colors ${
+                  c.id === selectedId ? "bg-navy-900 text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                }`}>
+                <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-semibold ${
+                  c.id === selectedId ? "bg-white/20" : "bg-slate-200 text-slate-600"
+                }`}>
+                  {initials(c.name)}
+                </span>
+                {c.name}
+              </button>
+            ))}
+          </div>
         </div>
       )}
 

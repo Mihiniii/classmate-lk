@@ -38,7 +38,7 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthLayout title="Welcome back" subtitle="Log in to your account to continue">
+    <AuthLayout title="Log in to your account" subtitle="Enter your email and password to continue.">
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
         {state?.registered && !error && (
           <p className="alert-success">Account created. Please log in to continue.</p>
@@ -66,9 +66,9 @@ export default function LoginPage() {
         </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-slate-600">
-        New here?{" "}
-        <Link to="/register" className="font-semibold text-violet-700 hover:underline">Register</Link>
+      <p className="mt-8 text-sm text-slate-600">
+        Don't have an account?{" "}
+        <Link to="/register" className="link">Create one</Link>
       </p>
     </AuthLayout>
   );

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import api, { errorMessage, fieldErrors } from "../api/client";
 import { formatDay } from "../utils/format";
+import { XIcon } from "./Icons";
 import { hasErrors, onlyErrors, validateAmount, validateText } from "../utils/validation";
 
 const DAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
@@ -64,15 +65,21 @@ export default function ClassForm({ existing, onSaved, onCancel }) {
   }
 
   return (
-    <div className="fixed inset-0 z-20 flex items-start justify-center overflow-y-auto bg-slate-900/50 px-4 py-10 backdrop-blur-sm sm:items-center">
-      <form onSubmit={handleSubmit} noValidate className="w-full max-w-md rounded-2xl bg-white shadow-xl">
-        <div className="border-b border-slate-200 px-6 py-4">
-          <h2 className="text-lg font-bold tracking-tight text-slate-900">
-            {existing ? "Edit class" : "New class"}
-          </h2>
-          <p className="text-sm text-slate-500">
-            {existing ? "Update the schedule or fee for this class." : "Set up the schedule and monthly fee."}
-          </p>
+    <div className="fixed inset-0 z-20 flex items-start justify-center overflow-y-auto bg-slate-900/40 px-4 py-10 sm:items-center" role="dialog" aria-modal="true">
+      <form onSubmit={handleSubmit} noValidate className="w-full max-w-lg rounded-lg bg-white shadow-xl ring-1 ring-slate-900/5">
+        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-4">
+          <div>
+            <h2 className="text-base font-semibold text-slate-900">
+              {existing ? "Edit class" : "New class"}
+            </h2>
+            <p className="mt-0.5 text-sm text-slate-500">
+              {existing ? "Update the schedule or fee for this class." : "Set up the schedule and monthly fee."}
+            </p>
+          </div>
+          <button type="button" onClick={onCancel} disabled={saving} className="btn btn-ghost btn-icon -mr-2"
+            aria-label="Close">
+            <XIcon className="h-5 w-5" />
+          </button>
         </div>
 
         <div className="space-y-4 px-6 py-5">
@@ -94,18 +101,18 @@ export default function ClassForm({ existing, onSaved, onCancel }) {
             </label>
           </div>
 
-          <label className="block">
-            <span className="label">Day</span>
-            <select name="dayOfWeek" value={form.dayOfWeek} onChange={handleChange}
-              aria-invalid={!!fields.dayOfWeek} className="input">
-              {DAYS.map((d) => (
-                <option key={d} value={d}>{formatDay(d)}</option>
-              ))}
-            </select>
-            {fields.dayOfWeek && <span className="field-error">{fields.dayOfWeek}</span>}
-          </label>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <label className="block">
+              <span className="label">Day</span>
+              <select name="dayOfWeek" value={form.dayOfWeek} onChange={handleChange}
+                aria-invalid={!!fields.dayOfWeek} className="input">
+                {DAYS.map((d) => (
+                  <option key={d} value={d}>{formatDay(d)}</option>
+                ))}
+              </select>
+              {fields.dayOfWeek && <span className="field-error">{fields.dayOfWeek}</span>}
+            </label>
 
-          <div className="grid grid-cols-2 gap-4">
             <label className="block">
               <span className="label">Start time</span>
               <input type="time" name="startTime" value={form.startTime} onChange={handleChange}
@@ -129,7 +136,7 @@ export default function ClassForm({ existing, onSaved, onCancel }) {
           </label>
         </div>
 
-        <div className="flex justify-end gap-3 rounded-b-2xl border-t border-slate-200 bg-slate-50 px-6 py-4">
+        <div className="flex justify-end gap-3 rounded-b-lg border-t border-slate-200 bg-slate-50 px-6 py-3.5">
           <button type="button" onClick={onCancel} disabled={saving} className="btn btn-secondary">
             Cancel
           </button>

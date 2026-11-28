@@ -11,8 +11,8 @@ export default function StudentDashboardPage() {
   const { user } = useAuth();
 
   return (
-    <AppLayout title={`Hello, ${user.name.trim().split(/\s+/)[0]}`}
-      subtitle="Here's an overview of your classes, notes, attendance and fees.">
+    <AppLayout title="Dashboard"
+      subtitle={`Welcome back, ${user.name.trim().split(/\s+/)[0]}. Here's an overview of your classes, notes, attendance and fees.`}>
       <StudentOverview basePath="/api/students/me" classesTitle="My classes" showNotes
         emptyHint="Ask your teacher to add you to a class using your email address." />
       <ParentsCard />
@@ -70,60 +70,70 @@ function ParentsCard() {
   }
 
   return (
-    <section className="card">
-      <div className="border-b border-slate-200 px-6 py-4">
-        <h2 className="flex items-center gap-2 font-bold text-slate-900">
-          <UsersIcon className="h-5 w-5 text-slate-400" />
-          Parents
-          <span className="badge badge-violet">{parents.length}</span>
-        </h2>
-        <p className="mt-1 text-sm text-slate-500">
-          Parents you add here can see your classes, attendance and payments.
-        </p>
+    <section className="card overflow-hidden">
+      <div className="card-header">
+        <div>
+          <h2 className="card-title">
+            Parents
+            <span className="badge badge-slate">{parents.length}</span>
+          </h2>
+          <p className="card-subtitle">Parents you add here can see your classes, attendance and payments.</p>
+        </div>
       </div>
 
-      <div className="border-b border-slate-200 bg-slate-50/60 px-6 py-4">
-        <form onSubmit={handleAdd} noValidate className="flex flex-col gap-3 sm:flex-row sm:items-end">
+      <div className="card-toolbar">
+        <form onSubmit={handleAdd} noValidate className="flex flex-col gap-2 sm:flex-row">
           <label className="block flex-1">
-            <span className="label">Add a parent by email</span>
-            <input type="email" maxLength={255} placeholder="parent@example.com" value={email}
+            <span className="sr-only">Parent email</span>
+            <input type="email" maxLength={255} placeholder="Add a parent by email address" value={email}
               onChange={(e) => { setEmail(e.target.value); setAddError(""); }}
-              aria-invalid={!!addError} className="input" />
+              aria-invalid={!!addError} className="input mt-0" />
           </label>
           <button type="submit" disabled={adding} className="btn btn-primary">
             <PlusIcon />
             {adding ? "Adding..." : "Add parent"}
           </button>
         </form>
-        {addError && <p className="alert-error mt-3">{addError}</p>}
+        {addError && <p className="field-error">{addError}</p>}
       </div>
 
-      {loadError && <p className="alert-error mx-6 mt-4">{loadError}</p>}
-      {removeError && <p className="alert-error mx-6 mt-4">{removeError}</p>}
+      {loadError && <p className="alert-error mx-5 mt-4">{loadError}</p>}
+      {removeError && <p className="alert-error mx-5 mt-4">{removeError}</p>}
 
       {parents.length === 0 ? (
-        <EmptyState icon={<UsersIcon className="h-6 w-6" />} title="No parents added yet"
+        <EmptyState icon={<UsersIcon className="h-5 w-5" />} title="No parents added yet"
           hint="Your parent needs to register with a Parent account first, then add their email above." />
       ) : (
-        <ul className="divide-y divide-slate-100">
-          {parents.map((p) => (
-            <li key={p.id} className="flex items-center justify-between gap-4 px-6 py-3.5">
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-100 text-sm font-bold text-violet-700">
-                  {initials(p.name)}
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate font-semibold text-slate-900">{p.name}</p>
-                  <p className="truncate text-sm text-slate-500">{p.email}</p>
-                </div>
-              </div>
-              <button onClick={() => handleRemove(p)} disabled={removingId === p.id}
-                className="btn btn-danger btn-sm shrink-0">
-                {removingId === p.id ? "Removing..." : "Remove"}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <div className="overflow-x-auto">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th className="text-right"><span className="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {parents.map((p) => (
+                <tr key={p.id}>
+                  <td>
+                    <div className="flex items-center gap-3">
+                      <span className="avatar">{initials(p.name)}</span>
+                      <span className="font-medium text-slate-900">{p.name}</span>
+                    </div>
+                  </td>
+                  <td className="text-slate-500">{p.email}</td>
+                  <td className="text-right">
+                    <button onClick={() => handleRemove(p)} disabled={removingId === p.id}
+                      className="btn btn-danger btn-sm">
+                      {removingId === p.id ? "Removing..." : "Remove"}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );
