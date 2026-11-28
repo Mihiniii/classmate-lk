@@ -12,6 +12,9 @@ import java.time.temporal.ChronoUnit;
 @Service
 public class JwtService {
 
+    // SecurityConfig eke decoder eka mekath check karanawa
+    public static final String ISSUER = "classmate-lk";
+
     private final JwtEncoder jwtEncoder;
     private final long expirationMinutes;
 
@@ -24,7 +27,7 @@ public class JwtService {
     public String generateToken(User user) {
         Instant now = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer("classmate-lk")
+                .issuer(ISSUER)
                 .issuedAt(now)
                 .expiresAt(now.plus(expirationMinutes, ChronoUnit.MINUTES))
                 .subject(user.getEmail())

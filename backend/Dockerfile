@@ -7,6 +7,10 @@ RUN mvn -q package -DskipTests
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-COPY --from=build /app/target/*.jar app.jar
+# root user eken run karanne naha - app ekata hack unath container eke root access ekak naha
+RUN groupadd --system app && useradd --system --gid app --no-create-home app
+COPY --from=build --chown=app:app /app/target/*.jar app.jar
+USER app
+ENV APP_TIMEZONE=Asia/Colombo
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]

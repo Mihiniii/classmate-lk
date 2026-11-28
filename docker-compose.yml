@@ -1,12 +1,14 @@
 services:
   db:
     image: postgres:18
+    restart: unless-stopped
     environment:
       POSTGRES_DB: classmate_db
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
     volumes:
       - db-data:/var/lib/postgresql
+    # Port eka host ekata open karanne naha - backend eka witharai database ekata katha karanne
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d classmate_db"]
       interval: 5s
@@ -14,12 +16,15 @@ services:
 
   backend:
     build: ./backend
+    restart: unless-stopped
     environment:
       DB_URL: jdbc:postgresql://db:5432/classmate_db
       DB_USERNAME: postgres
-      DB_PASSWORD: ${DB_PASSWORD}
-      JWT_SECRET: ${JWT_SECRET}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       CORS_ORIGINS: http://localhost:3000,http://localhost:5173
+      APP_TIMEZONE: Asia/Colombo
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
     ports:
       - "8080:8080"
     depends_on:
@@ -27,7 +32,14 @@ services:
         condition: service_healthy
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8080
+    restart: unless-stopped
+    environment:
+      # nginx Content-Security-Policy eke frontend ekata katha karanna puluwan API eka
+      API_ORIGIN: http://localhost:8080
     ports:
       - "3000:80"
     depends_on:

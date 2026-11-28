@@ -1,0 +1,33 @@
+# The nginx image fills in ${API_ORIGIN} when the container starts
+# (files in /etc/nginx/templates are run through envsubst).
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # nginx version eka response walata danne naha
+    server_tokens off;
+
+    # Security headers. (location walata add_header danna epa - ehema kaloth me tika inherit wenne naha.
+    # Cache ekata "expires" use karanne e nisa.)
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' ${API_ORIGIN}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+
+    gzip on;
+    gzip_types text/css application/javascript image/svg+xml;
+
+    # Vite build files walata name eke hash ekak thiyena nisa long time cache karanna puluwan
+    location /assets/ {
+        expires max;
+        try_files $uri =404;
+    }
+
+    # React Router: hama URL ekakatama index.html. Cache karanne naha - aluth deploy eka ikmanin penna
+    location / {
+        expires -1;
+        try_files $uri $uri/ /index.html;
+    }
+}

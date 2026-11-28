@@ -55,7 +55,7 @@ class ParentServiceTest {
     }
 
     @Test
-    void addParent_returns400_whenUserIsNotAParent() {
+    void addParent_returns404_whenUserIsNotAParent() {
         User teacher = user(1L, "Mihini", "mihini@test.com", Role.TEACHER);
         when(classAccess.findUser(STUDENT)).thenReturn(kasun);
         when(userRepository.findByEmail("mihini@test.com")).thenReturn(Optional.of(teacher));
@@ -63,7 +63,8 @@ class ParentServiceTest {
         var ex = assertThrows(ResponseStatusException.class,
                 () -> parentService.addParent(new AddParentRequest("mihini@test.com"), STUDENT));
 
-        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+        // Same answer as an unknown email, so the role of an account is not revealed
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
         verify(parentLinkRepository, never()).save(any());
     }
 

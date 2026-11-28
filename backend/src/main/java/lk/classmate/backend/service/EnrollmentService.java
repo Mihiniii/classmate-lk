@@ -34,11 +34,12 @@ public class EnrollmentService {
     public EnrollmentResponse addStudent(Long classId, AddStudentRequest req, String teacherEmail) {
         TuitionClass c = classAccess.findOwnedClass(classId, teacherEmail);
 
+        // "Naha" saha "student kenek nemei" dekatama ekama message eka - ethakota email ekak
+        // register wela da, eyage role eka mokakda kiyala hoyanna ba
         User student = userRepository.findByEmail(req.studentEmail().trim().toLowerCase())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found"));
-        if (student.getRole() != Role.STUDENT) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "This user is not a student");
-        }
+                .filter(u -> u.getRole() == Role.STUDENT)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "No student account found with that email"));
         if (enrollmentRepository.existsByStudentIdAndTuitionClassId(student.getId(), classId)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Student is already in this class");
         }

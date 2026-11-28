@@ -9,8 +9,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.Map;
-
 @RestController
 public class UserController {
 
@@ -25,12 +23,6 @@ public class UserController {
     public UserResponse me(@AuthenticationPrincipal Jwt jwt) {
         return userRepository.findByEmail(jwt.getSubject())
                 .map(UserResponse::from)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
-    }
-
-    // TEACHER la witharai
-    @GetMapping("/api/teacher/ping")
-    public Map<String, String> teacherPing(@AuthenticationPrincipal Jwt jwt) {
-        return Map.of("message", "Hello Teacher " + jwt.getSubject());
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
     }
 }

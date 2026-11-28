@@ -49,12 +49,16 @@ Teachers manage classes, students, attendance and monthly fees; students see the
 - Switch between children when more than one is linked
 
 ### 🔐 Security
-- Register and log in with **JWT** authentication
+- Register and log in with **JWT** authentication (signature, expiry and issuer are checked on every request)
 - Role-based access (**TEACHER**, **STUDENT**, **PARENT**)
 - Passwords hashed with **BCrypt**, strong password rules on register
+- **Brute-force protection:** an account is locked for 15 minutes after 5 wrong passwords
+- Login answers the same way for unknown emails and wrong passwords, so attackers cannot find out which emails are registered
+- The backend refuses to start with a weak or example `JWT_SECRET`
 - Teachers can only change their own classes
 - Parents only see students who added them
-- Class notes can only be downloaded by the class teacher and enrolled students
+- Class notes can only be downloaded by the class teacher and enrolled students; uploads are checked by file content, not just the file name
+- Security headers on the frontend (Content-Security-Policy, X-Frame-Options, nosniff) and the backend container runs as a non-root user
 
 ---
 
@@ -104,6 +108,7 @@ backend/src/main/java/lk/classmate/backend
 git clone https://github.com/Mihiniii/classmate-lk.git
 cd classmate-lk
 cp .env.example .env      # then edit the values in .env
+openssl rand -base64 48   # paste the output as JWT_SECRET in .env
 docker compose up --build
 ```
 
@@ -121,8 +126,9 @@ docker compose up --build
 2. Start the backend with these environment variables:
 ```
    DB_PASSWORD=your_postgres_password
-   JWT_SECRET=a-long-random-string-at-least-32-characters
+   JWT_SECRET=<output of: openssl rand -base64 48>
 ```
+   Optional: `SWAGGER_ENABLED=false` hides Swagger UI, `SHOW_SQL=true` logs SQL queries, `APP_TIMEZONE` (default `Asia/Colombo`).
 ```bash
    cd backend
    ./mvnw spring-boot:run
@@ -177,7 +183,7 @@ cd backend
 ./mvnw test
 ```
 
-Unit tests cover business rules such as duplicate payments, invalid months, parent access to a child's data and PDF upload checks, using JUnit 5 and Mockito.
+Unit tests cover business rules such as duplicate payments, invalid months, parent access to a child's data, PDF upload checks, login lockout and password limits, using JUnit 5 and Mockito.
 
 ---
 

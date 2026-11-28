@@ -23,4 +23,14 @@
 hs_err_pid*
 replay_pid*
 
+# Editor / build folders
+.idea/
+.vscode/
+target/
+node_modules/
+dist/
+
+# Secrets (keep .env.example)
 .env
+.env.*
+!.env.example

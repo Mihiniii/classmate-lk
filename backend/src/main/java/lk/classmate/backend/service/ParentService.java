@@ -32,11 +32,11 @@ public class ParentService {
     public UserResponse addParent(AddParentRequest req, String studentEmail) {
         User student = classAccess.findUser(studentEmail);
 
+        // "Naha" saha "parent kenek nemei" dekatama ekama message eka (email/role hoyanna ba)
         User parent = userRepository.findByEmail(req.parentEmail().trim().toLowerCase())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Parent not found"));
-        if (parent.getRole() != Role.PARENT) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "This user is not a parent");
-        }
+                .filter(u -> u.getRole() == Role.PARENT)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "No parent account found with that email"));
         if (parentLinkRepository.existsByParentIdAndStudentId(parent.getId(), student.getId())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This parent is already added");
         }
